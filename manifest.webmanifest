@@ -1,0 +1,19 @@
+{
+  "name": "LifePilot — Your Life, Planned Better",
+  "short_name": "LifePilot",
+  "description": "Plan your day, build habits and make steady progress.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f6fb",
+  "theme_color": "#6958e8",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
