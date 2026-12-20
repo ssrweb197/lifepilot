@@ -167,7 +167,7 @@ body{font-size:17px;line-height:1.6}
 <section class="view" id="goals"><div class="card"><h3>Goals that move you forward</h3><div class="muted">Break big ambitions into visible progress.</div><form class="form" id="goalForm"><input class="field" id="goalInput" placeholder="Name your goal" required><button class="btn">Add goal</button></form><div id="goalsList"></div></div></section>
 <section class="view" id="routines"><div class="card"><h3>Routine builder</h3><div class="muted">Create a simple rhythm for your day.</div><form class="form" id="routineForm"><input class="field" id="routineInput" placeholder="Add a routine step" required><select class="field" id="period" style="max-width:130px"><option>Morning</option><option>Afternoon</option><option>Evening</option></select><button class="btn">Add</button></form><div id="routinesList"></div></div></section>
 <section class="view" id="focus"><div class="columns"><div class="card timer"><h3>Focus timer</h3><div class="muted">Give one thing your full attention.</div><div class="clock" id="clock">25:00</div><button class="btn" id="start">Start focus</button> <button class="btn alt" id="reset">Reset</button><div class="muted" style="margin-top:12px">Completed focus minutes: <b id="focusTotal">0</b></div></div><div class="card"><h3>Decision maker</h3><div class="muted">Clarify the choice before you act.</div><textarea class="field" id="optionA" rows="2" placeholder="Option A" style="margin-top:12px"></textarea><textarea class="field" id="optionB" rows="2" placeholder="Option B" style="margin-top:8px"></textarea><textarea class="field" id="values" rows="2" placeholder="What matters most to you?" style="margin-top:8px"></textarea><button class="btn" id="compare" style="margin-top:9px">Compare options</button><div class="decisionout" id="decision"></div></div></div></section><div class="footer">LifePilot · Your Life, Planned Better<br><div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px"><a href="about.html">About Us</a><a href="contact.html">Contact Us</a><a href="privacy.html">Privacy Policy</a><a href="disclaimer.html">Disclaimer</a><a href="terms.html">Terms & Conditions</a><a href="faq.html">FAQ</a><a href="support.html">Help & Support</a></div><div style="margin-top:9px">Contact: <a href="mailto:brandblitzmotivation@gmail.com">brandblitzmotivation@gmail.com</a></div></div></main></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const $=id=>document.getElementById(id),now=new Date(),localDateKey=(date)=>{const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),day=String(date.getDate()).padStart(2,'0');return y+'-'+m+'-'+day},key=localDateKey(now);$('today').textContent=now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}).toUpperCase();$('date').textContent=now.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});$('pdate').textContent=now.toLocaleDateString(undefined,{month:'short',day:'numeric'});$('title').textContent=(now.getHours()<12?'Good morning':now.getHours()<17?'Good afternoon':'Good evening')+'. Let’s make it count.';
 let d={};try{d=JSON.parse(localStorage.getItem('lifepilot')||'{}')}catch{}d.tasks=d.tasks||[];d.habits=d.habits||[{id:1,name:'Drink a glass of water',days:[]},{id:2,name:'Read for 10 minutes',days:[]},{id:3,name:'Move your body',days:[]}];d.goals=d.goals||[];d.routines=d.routines||[];d.focus=d.focus||0;const persist=()=>{localStorage.setItem('lifepilot',JSON.stringify(d));render()},esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function go(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===id));$('title').textContent=({dashboard:"Good day. Let's make it count.",planner:'Daily planner',habits:'Habit tracker',goals:'Your goals',routines:'Build your routines',focus:'Focus & decisions'})[id];scrollTo({top:0,behavior:'smooth'})}document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
@@ -181,125 +181,135 @@ function toggleTask(id){let x=d.tasks.find(x=>x.id===id);x.done=!x.done;persist(
 let seconds=1500,timer=null;function tick(){$('clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}$('start').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('start').textContent='Resume';return}$('start').textContent='Pause';timer=setInterval(()=>{seconds--;tick();if(seconds<=0){clearInterval(timer);timer=null;d.focus+=25;persist();seconds=1500;tick();$('start').textContent='Start focus';alert('Focus session complete. Great work!')}},1000)};$('reset').onclick=()=>{clearInterval(timer);timer=null;seconds=1500;tick();$('start').textContent='Start focus'};$('compare').onclick=()=>{let a=$('optionA').value.trim(),b=$('optionB').value.trim(),v=$('values').value.trim();if(!a||!b){alert('Enter both options first.');return}$('decision').style.display='block';$('decision').textContent='Compare “'+a+'” with “'+b+'”. Which best supports what matters to you'+(v?' — '+v:'')+'? Consider benefits, costs and your priorities. There is no automatic right answer.'};render();tick();
 </script>
 <script>
-(function(){
- const SUPABASE_URL='https://dnctvomzuptfdwgfqjub.supabase.co';
- const SUPABASE_PUBLISHABLE_KEY='sb_publishable_rb19P6tCNnNwwsZhayseBw_gvH-0B8F';
- let client=null,currentUser=null,syncing=false,syncTimer=null,signupMode=false;
- const byId=id=>document.getElementById(id);
- const status=msg=>{const el=byId('authStatus');if(el)el.textContent=msg;};
- const setBusy=busy=>['signInBtn','googleSignInBtn','signUpBtn','guestModeBtn','forgotPasswordBtn','backToSignInBtn'].forEach(id=>{const el=byId(id);if(el)el.disabled=busy;});
- function setSignupMode(on){signupMode=on;byId('authUsername').hidden=!on;byId('authConfirmPassword').hidden=!on;byId('signInBtn').hidden=on;byId('forgotPasswordBtn').hidden=on;byId('backToSignInBtn').hidden=!on;byId('signUpBtn').textContent=on?'Create account':'Create account';byId('authPassword').autocomplete=on?'new-password':'current-password';status(on?'Create your LifePilot account. Enter a username, email and matching passwords.':'Sign in with your email and password.');}
- const hasData=x=>x&&(['tasks','habits','goals','routines'].some(k=>Array.isArray(x[k])&&x[k].length)||Number(x.focus)>0);
- function mergeData(local,cloud){
-   const out={...cloud,...local};
-   ['tasks','habits','goals','routines'].forEach(k=>{
-     const map=new Map();
-     [...(Array.isArray(cloud[k])?cloud[k]:[]),...(Array.isArray(local[k])?local[k]:[])].forEach(item=>{
-       const old=map.get(String(item.id));
-       if(k==='habits'&&old)map.set(String(item.id),{...old,...item,days:[...new Set([...(old.days||[]),...(item.days||[])])]});
-       else map.set(String(item.id),{...old,...item});
-     });
-     out[k]=[...map.values()];
-   });
-   out.focus=Math.max(Number(local.focus)||0,Number(cloud.focus)||0);
-   return out;
- }
- try{
-   if(!window.supabase||typeof window.supabase.createClient!=='function')throw new Error('Supabase login library did not load. Please refresh this page or try another network.');
-   client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
- }catch(e){status('Login setup issue: '+(e.message||'Please refresh the page.'));}
- async function pushCloud(){
-   if(!client||!currentUser||syncing)return;
-   syncing=true;
-   try{
-     const {error}=await client.from('lifepilot_user_data').upsert({user_id:currentUser.id,app_data:d,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-     if(error)throw error;
-     status('☁ Synced securely. Your LifePilot data is backed up to your account.');
-   }catch(e){status('Cloud sync issue: '+(e.message||'Please check the LifePilot table and RLS policies.'));}
-   finally{syncing=false;}
- }
- function scheduleSync(){if(!currentUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,900);}
- const originalSetItem=Storage.prototype.setItem;
- Storage.prototype.setItem=function(k,v){originalSetItem.call(this,k,v);if(k==='lifepilot')scheduleSync();};
- async function loadUser(user){
-   currentUser=user;
-   byId('authUser').textContent='Signed in as '+(user.email||'your account');
-   byId('signInBtn').hidden=true;byId('signUpBtn').hidden=true;byId('signOutBtn').hidden=false;
-   status('Loading your private cloud data…');
-   try{
-     const {data,error}=await client.from('lifepilot_user_data').select('app_data').eq('user_id',user.id).maybeSingle();
-     if(error)throw error;
-     const local=JSON.parse(localStorage.getItem('lifepilot')||'{}');
-     const cloud=data&&data.app_data?data.app_data:{};
-     d=mergeData(local,cloud);
-     localStorage.setItem('lifepilot',JSON.stringify(d));
-     render();await pushCloud();
-   }catch(e){status('Signed in, but cloud data could not load: '+(e.message||'Check the LifePilot table and RLS policies.'));}
- }
- async function init(){
-   if(!client)return;
-   try{
-     const {data,error}=await client.auth.getSession();if(error)throw error;
-     if(data.session)await loadUser(data.session.user);
-     else status('Ready. Sign in, or choose Create account to register.');
-     client.auth.onAuthStateChange((event,session)=>{
-       if(event==='SIGNED_IN'&&session&&!currentUser)setTimeout(()=>loadUser(session.user),0);
-       if(event==='SIGNED_OUT'){currentUser=null;byId('authUser').textContent='Signed out';byId('signInBtn').hidden=false;byId('signUpBtn').hidden=false;byId('signOutBtn').hidden=true;status('Signed out. This device’s local data is still available.');}
-     });
-   }catch(e){status('Supabase connection error: '+(e.message||'Check the project URL and publishable key.'));}
- }
- byId('signInBtn').addEventListener('click',async()=>{
-   const email=byId('authEmail').value.trim(),password=byId('authPassword').value;
-   if(!email||!password){status('Enter your email address and password first.');return;}
-   if(!client){status('Login is not ready: '+(byId('authStatus').textContent||'refresh the page'));return;}
-   setBusy(true);status('Signing in…');
-   try{
-     const {data,error}=await client.auth.signInWithPassword({email,password});
-     if(error)throw error;
-     if(data.user)await loadUser(data.user);else status('Sign-in did not return a user. Please try again.');
-   }catch(e){status('Sign-in failed: '+(e.message||'Network error. Please try again.'));}
-   finally{setBusy(false);}
- });
- byId('signUpBtn').addEventListener('click',async()=>{
-   if(!signupMode){setSignupMode(true);return;}
-   const username=byId('authUsername').value.trim(),email=byId('authEmail').value.trim(),password=byId('authPassword').value,confirmPassword=byId('authConfirmPassword').value;
-   if(!email||!/^\S+@\S+\.\S+$/.test(email)){status('Enter a valid email address.');return;}
-   if(password.length<6){status('Use a password with at least 6 characters.');return;}
-   if(password!==confirmPassword){status('Password and confirm password do not match.');return;}
-   if(!client){status('Account creation is not ready: '+(byId('authStatus').textContent||'refresh the page'));return;}
-   setBusy(true);status('Creating your account…');
-   try{
-     const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin,data:{username,full_name:username}}});
-     if(error)throw error;
-     if(data.session&&data.user)await loadUser(data.user);
-     else status('Account request submitted. Check your email to confirm your address, then sign in here. If no email arrives, check Spam and Supabase email settings.');
-   }catch(e){status('Account creation failed: '+(e.message||'Network error. Please try again.'));}
-   finally{setBusy(false);}
- });
- byId('googleSignInBtn').addEventListener('click',async()=>{
-   if(!client){status('Google sign-in is not ready. Please refresh the page.');return;}
-   setBusy(true);status('Connecting to Google…');
-   try{const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}});if(error)throw error;}
-   catch(e){status('Google sign-in failed: '+(e.message||'Check that Google is enabled in Supabase Authentication → Providers.'));}
-   finally{setBusy(false);}
- });
- byId('guestModeBtn').addEventListener('click',()=>{const panel=document.querySelector('.account-details');if(panel)panel.open=false;status('Guest mode active. Your data is saved on this device only. Create an account to enable cloud sync.');});\n byId('backToSignInBtn').addEventListener('click',()=>setSignupMode(false));
- byId('forgotPasswordBtn').addEventListener('click',async()=>{
-   const email=byId('authEmail').value.trim();
-   if(!email||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){status('Enter your registered email address first.');return;}
-   if(!client){status('Password reset is not ready. Please refresh the page.');return;}
-   setBusy(true);status('Sending password reset email…');
-   try{const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin});if(error)throw error;status('Password reset email sent. Check your inbox and Spam folder.');}
-   catch(e){status('Password reset failed: '+(e.message||'Please try again.'));}
-   finally{setBusy(false);}
- });
- byId('signOutBtn').addEventListener('click',async()=>{
-   if(!client)return;
-   try{const {error}=await client.auth.signOut();if(error)throw error;}
-   catch(e){status('Sign-out failed: '+(e.message||'Please try again.'));}
- });
- init();
-})();
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithRedirect, getRedirectResult, sendPasswordResetEmail, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDKUhYKothERR4Jn33BMHF0SYPow4Xh6Hs",
+  authDomain: "lifepilot-dc88b.firebaseapp.com",
+  projectId: "lifepilot-dc88b",
+  storageBucket: "lifepilot-dc88b.firebasestorage.app",
+  messagingSenderId: "1031336958273",
+  appId: "1:1031336958273:web:a4b3f0faa9cc80083e69c0",
+  measurementId: "G-FBFMZQLW5Q"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+let currentUser = null, syncing = false, syncTimer = null, signupMode = false;
+const byId = id => document.getElementById(id);
+const status = msg => { const el=byId("authStatus"); if(el) el.textContent=msg; };
+const setBusy = busy => ["signInBtn","googleSignInBtn","signUpBtn","guestModeBtn","forgotPasswordBtn","backToSignInBtn"].forEach(id=>{const el=byId(id);if(el)el.disabled=busy;});
+function setSignupMode(on){
+  signupMode=on;
+  byId("authUsername").hidden=!on;
+  byId("authConfirmPassword").hidden=!on;
+  byId("signInBtn").hidden=on;
+  byId("forgotPasswordBtn").hidden=on;
+  byId("backToSignInBtn").hidden=!on;
+  byId("authPassword").autocomplete=on?"new-password":"current-password";
+  status(on?"Create your LifePilot account. Enter your name, email and matching passwords.":"Sign in with your email and password.");
+}
+function mergeData(local,cloud){
+  const out={...cloud,...local};
+  ["tasks","habits","goals","routines"].forEach(k=>{
+    const map=new Map();
+    [...(Array.isArray(cloud[k])?cloud[k]:[]),...(Array.isArray(local[k])?local[k]:[])].forEach(item=>{
+      const old=map.get(String(item.id));
+      if(k==="habits"&&old) map.set(String(item.id),{...old,...item,days:[...new Set([...(old.days||[]),...(item.days||[])])]});
+      else map.set(String(item.id),{...old,...item});
+    });
+    out[k]=[...map.values()];
+  });
+  out.focus=Math.max(Number(local.focus)||0,Number(cloud.focus)||0);
+  return out;
+}
+async function pushCloud(){
+  if(!currentUser||syncing)return;
+  syncing=true;
+  try{
+    await setDoc(doc(db,"lifepilot_user_data",currentUser.uid),{app_data:d,updated_at:serverTimestamp()},{merge:true});
+    status("☁ Synced securely to your Firebase account.");
+  }catch(e){status("Cloud sync issue: "+(e.message||"Please check that the Firestore database and security rules are configured."));}
+  finally{syncing=false;}
+}
+function scheduleSync(){if(!currentUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,900);}
+const originalSetItem=Storage.prototype.setItem;
+Storage.prototype.setItem=function(k,v){originalSetItem.call(this,k,v);if(k==="lifepilot")scheduleSync();};
+async function loadUser(user){
+  currentUser=user;
+  byId("authUser").textContent="Signed in as "+(user.displayName||user.email||"your account");
+  byId("signInBtn").hidden=true;byId("signUpBtn").hidden=true;byId("googleSignInBtn").hidden=true;
+  byId("guestModeBtn").hidden=true;byId("signOutBtn").hidden=false;
+  status("Loading your private cloud data…");
+  try{
+    const ref=doc(db,"lifepilot_user_data",user.uid);
+    const snap=await getDoc(ref);
+    const local=JSON.parse(localStorage.getItem("lifepilot")||"{}");
+    const cloud=snap.exists()&&snap.data().app_data?snap.data().app_data:{};
+    d=mergeData(local,cloud);
+    localStorage.setItem("lifepilot",JSON.stringify(d));
+    render();
+    await pushCloud();
+  }catch(e){status("Signed in, but cloud sync is not ready: "+(e.message||"Create the Firestore database and apply the provided security rules."));}
+}
+byId("signInBtn").addEventListener("click",async()=>{
+  const email=byId("authEmail").value.trim(),password=byId("authPassword").value;
+  if(!email||!password){status("Enter your email address and password first.");return;}
+  setBusy(true);status("Signing in…");
+  try{await signInWithEmailAndPassword(auth,email,password);}
+  catch(e){status("Sign-in failed: "+(e.message||"Please try again."));}
+  finally{setBusy(false);}
+});
+byId("signUpBtn").addEventListener("click",async()=>{
+  if(!signupMode){setSignupMode(true);return;}
+  const name=byId("authUsername").value.trim(),email=byId("authEmail").value.trim(),password=byId("authPassword").value,confirm=byId("authConfirmPassword").value;
+  if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status("Enter a valid email address.");return;}
+  if(password.length<6){status("Use a password with at least 6 characters.");return;}
+  if(password!==confirm){status("Password and confirm password do not match.");return;}
+  setBusy(true);status("Creating your account…");
+  try{
+    const cred=await createUserWithEmailAndPassword(auth,email,password);
+    if(name)await updateProfile(cred.user,{displayName:name});
+    status("Account created. Welcome to LifePilot!");
+  }catch(e){status("Account creation failed: "+(e.message||"Please try again."));}
+  finally{setBusy(false);}
+});
+byId("googleSignInBtn").addEventListener("click",async()=>{
+  setBusy(true);status("Redirecting to Google sign-in…");
+  try{await signInWithRedirect(auth,new GoogleAuthProvider());}
+  catch(e){status("Google sign-in failed: "+(e.message||"Please check Firebase Authentication settings."));setBusy(false);}
+});
+byId("guestModeBtn").addEventListener("click",()=>{
+  const panel=document.querySelector(".account-details");if(panel)panel.open=false;
+  status("Guest mode active. Your data is saved on this device only.");
+});
+byId("backToSignInBtn").addEventListener("click",()=>setSignupMode(false));
+byId("forgotPasswordBtn").addEventListener("click",async()=>{
+  const email=byId("authEmail").value.trim();
+  if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status("Enter your registered email address first.");return;}
+  setBusy(true);status("Sending password reset email…");
+  try{await sendPasswordResetEmail(auth,email);status("Password reset email sent. Check your inbox and Spam folder.");}
+  catch(e){status("Password reset failed: "+(e.message||"Please try again."));}
+  finally{setBusy(false);}
+});
+byId("signOutBtn").addEventListener("click",async()=>{
+  try{await signOut(auth);}
+  catch(e){status("Sign-out failed: "+(e.message||"Please try again."));}
+});
+try{await getRedirectResult(auth);}catch(e){status("Google sign-in could not complete: "+(e.message||"Please try again."));}
+onAuthStateChanged(auth,user=>{
+  if(user){if(!currentUser||currentUser.uid!==user.uid)loadUser(user);}
+  else{
+    currentUser=null;
+    byId("authUser").textContent="Sign in to sync your planner across devices.";
+    byId("signInBtn").hidden=false;byId("signUpBtn").hidden=false;byId("googleSignInBtn").hidden=false;
+    byId("guestModeBtn").hidden=false;byId("signOutBtn").hidden=true;
+    status("Ready. Sign in, create an account, or continue as a guest.");
+  }
+});
 </script>
 <script>
 (function(){
