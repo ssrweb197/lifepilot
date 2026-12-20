@@ -276,7 +276,14 @@ let seconds=1500,timer=null;function tick(){$('clock').textContent=String(Math.f
    }catch(e){status('Account creation failed: '+(e.message||'Network error. Please try again.'));}
    finally{setBusy(false);}
  });
- byId('googleSignInBtn').addEventListener('click',async()=>{\n   if(!client){status('Google sign-in is not ready. Please refresh the page.');return;}\n   setBusy(true);status('Connecting to Google…');\n   try{const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}});if(error)throw error;}\n   catch(e){status('Google sign-in failed: '+(e.message||'Check that Google is enabled in Supabase Authentication → Providers.'));}\n   finally{setBusy(false);}\n });\n byId('guestModeBtn').addEventListener('click',()=>{const panel=document.querySelector('.account-details');if(panel)panel.open=false;status('Guest mode active. Your data is saved on this device only. Create an account to enable cloud sync.');});\n byId('backToSignInBtn').addEventListener('click',()=>setSignupMode(false));
+ byId('googleSignInBtn').addEventListener('click',async()=>{
+   if(!client){status('Google sign-in is not ready. Please refresh the page.');return;}
+   setBusy(true);status('Connecting to Google…');
+   try{const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}});if(error)throw error;}
+   catch(e){status('Google sign-in failed: '+(e.message||'Check that Google is enabled in Supabase Authentication → Providers.'));}
+   finally{setBusy(false);}
+ });
+ byId('guestModeBtn').addEventListener('click',()=>{const panel=document.querySelector('.account-details');if(panel)panel.open=false;status('Guest mode active. Your data is saved on this device only. Create an account to enable cloud sync.');});\n byId('backToSignInBtn').addEventListener('click',()=>setSignupMode(false));
  byId('forgotPasswordBtn').addEventListener('click',async()=>{
    const email=byId('authEmail').value.trim();
    if(!email||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){status('Enter your registered email address first.');return;}
