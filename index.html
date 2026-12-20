@@ -244,7 +244,7 @@ async function loadUser(user){
   byId("guestModeBtn").hidden=true;byId("signOutBtn").hidden=false;
   status("Loading your private cloud data…");
   try{
-    const ref=doc(db,"lifepilot_user_data",user.uid);
+    const ref=doc(db,"users",user.uid);
     const snap=await getDoc(ref);
     const local=JSON.parse(localStorage.getItem("lifepilot")||"{}");
     const cloud=snap.exists()&&snap.data().app_data?snap.data().app_data:{};
