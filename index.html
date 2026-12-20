@@ -230,7 +230,7 @@ async function pushCloud(){
   if(!currentUser||syncing)return;
   syncing=true;
   try{
-    await setDoc(doc(db,"lifepilot_user_data",currentUser.uid),{app_data:d,updated_at:serverTimestamp()},{merge:true});
+    await setDoc(doc(db,"users",currentUser.uid),{app_data:d,updated_at:serverTimestamp()},{merge:true});
     status("☁ Synced securely to your Firebase account.");
   }catch(e){status("Cloud sync issue: "+(e.message||"Please check that the Firestore database and security rules are configured."));}
   finally{syncing=false;}
