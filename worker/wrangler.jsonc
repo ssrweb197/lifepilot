@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lifepilot-push",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-20",
+  "workers_dev": true,
+  "triggers": { "crons": ["* * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lifepilot-reminders",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "APP_ORIGIN": "https://lifepilot-bw3.pages.dev",
+    "VAPID_SUBJECT": "mailto:brandblitzmotivation@gmail.com"
+  }
+}
