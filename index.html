@@ -364,6 +364,43 @@ html{scroll-behavior:auto}
  }
  .view{scroll-margin-top:82px!important}
 }
+</style><style>/* Pin the complete LifePilot logo + hamburger header to the viewport */
+@media(max-width:800px){
+ html,body{overflow-x:clip!important}
+ .layout{display:block!important;padding-top:0!important}
+ .side{
+   position:fixed!important;
+   top:0!important;left:0!important;right:0!important;
+   width:100%!important;height:70px!important;min-height:70px!important;
+   z-index:5000!important;
+   display:block!important;
+   overflow:visible!important;
+   padding:8px 12px!important;
+   background:rgba(255,255,255,.98)!important;
+   backdrop-filter:blur(12px);
+   -webkit-backdrop-filter:blur(12px);
+   border-bottom:1px solid #ded8ff!important;
+   box-shadow:0 5px 18px #26345b18!important;
+ }
+ .brand{
+   display:flex!important;align-items:center!important;
+   height:54px!important;min-height:54px!important;
+   padding:0 66px 0 5px!important;margin:0!important;
+ }
+ .menu-toggle{
+   position:absolute!important;top:10px!important;right:12px!important;
+   z-index:5002!important;
+ }
+ .nav{
+   position:fixed!important;top:78px!important;right:12px!important;left:auto!important;
+   z-index:5001!important;
+ }
+ .main{
+   margin-top:70px!important;
+   padding-top:20px!important;
+ }
+ .view{scroll-margin-top:88px!important}
+}
 </style></head><body><div class="layout"><aside class="side"><div class="brand"><span class="mark" aria-label="LifePilot logo"><svg viewBox="0 0 64 64" width="36" height="36" role="img" aria-hidden="true"><path d="M19 13h9v29h21v9H19z" fill="#fff"/><path d="M9 45c12 1 27-8 42-27l-4 15 13-19-20 6 7 2C33 39 20 48 9 45z" fill="#fff" opacity=".96"/></svg></span><span>LifePilot</span><button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button></div><div class="label">YOUR WORKSPACE</div><nav class="nav" id="mainNav"><button class="active" data-view="dashboard">⌂ &nbsp; Dashboard</button><button data-view="planner">▤ &nbsp; Daily Planner</button><button data-view="habits">✦ &nbsp; Habits</button><button data-view="goals">◎ &nbsp; Goals</button><button data-view="routines">◷ &nbsp; Routines</button><button data-view="focus">✧ &nbsp; Focus & Decisions</button><button data-view="calendar">▦ &nbsp; Calendar</button><button data-view="reminders">♢ &nbsp; Reminders</button><button data-view="journal">▤ &nbsp; Journal</button><button data-view="analytics">▥ &nbsp; Analytics</button><button data-view="rewards">★ &nbsp; Rewards</button><button data-view="plans">♧ &nbsp; Plans</button></nav><div class="sidefoot">✦ Small steps make remarkable progress.<br><b>Make today count.</b></div></aside><main class="main"><header class="top"><div><div class="muted" id="today"></div><h1 id="title">Good day. Let's make it count.</h1></div><div class="avatar">LP</div></header><section class="install-card" id="installCard"><div class="install-copy"><span class="install-icon">↗</span><div><b>Take LifePilot with you</b><p>Install it on your home screen for quick daily access.</p></div></div><button class="btn install-btn" id="installBtn" type="button">＋ Install app</button><button class="btn alt install-help" id="installHelpBtn" type="button">How to install</button></section><details class="account-details" open><summary>☁ Sign in / Create account <span class="muted">— optional cloud sync &amp; backup</span></summary><div class="account-content"><section class="authbar"><div class="authmeta"><b>☁ LifePilot account & sync</b><div class="muted" id="authUser">Sign in to sync your planner across devices.</div></div><input class="field" id="authUsername" type="text" autocomplete="name" placeholder="Username / Full name" aria-label="Username" hidden><input class="field" id="authEmail" type="email" autocomplete="email" placeholder="Email address" aria-label="Email address"><input class="field" id="authPassword" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><input class="field" id="authConfirmPassword" type="password" autocomplete="new-password" placeholder="Confirm password" aria-label="Confirm password" hidden><button class="btn sm" id="signInBtn" type="button">Sign in</button><button class="btn alt sm google-auth-btn" id="googleSignInBtn" type="button"><svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8z"/><path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 5.9 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3c1.6-4.9 6.1-8.5 11.4-8.5z"/></svg><span>Continue with Google</span></button><button class="btn alt sm" id="signUpBtn" type="button">Create account</button><button class="btn alt sm" id="guestModeBtn" type="button">Continue as Guest</button><button class="btn alt sm" id="backToSignInBtn" hidden>Back to sign in</button><button class="btn alt sm" id="forgotPasswordBtn">Forgot password?</button><button class="btn alt sm" id="signOutBtn" hidden>Sign out</button><div class="authstatus" id="authStatus" role="status">Your existing browser data stays on this device until you sign in and sync.</div></section>
 <section class="authbar backupbar" aria-label="Data backup">
   <div class="authmeta"><b>📦 Your data, in your control</b><div class="muted">Download a backup or restore it later on this device.</div></div>
